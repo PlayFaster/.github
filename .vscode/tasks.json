@@ -41,6 +41,19 @@
       "type": "shell"
     },
     {
+      "command": "mkdir -Force .reports | Out-Null; if ((Test-Path workbench) -or (Test-Path scripts)) { $out = uv run -q mypy 2>&1; $ec = $LASTEXITCODE; $clean = @($out | Out-String -Stream | ForEach-Object { $_ -replace '\\x1b\\[[0-9;]*m', '' }); if ($clean) { $clean | Set-Content .reports/mypy.txt } else { Set-Content .reports/mypy.txt '' }; if ($ec -ne 0) { $errs = @($clean | Where-Object { $_.Trim() }); if ($errs) { $errs | Select-Object -First 20 | ForEach-Object { Write-Host ('  ' + $_) }; if ($errs.Count -gt 20) { Write-Host ('  ... and ' + ($errs.Count - 20) + ' more lines (see .reports/mypy.txt)') } } } else { $summaryLine = @($clean | Where-Object { $_.Trim() })[-1]; if ($summaryLine) { Write-Host ('  ' + $summaryLine) } }; Write-Host; if ($ec -eq 0) { Write-Host '✔  Mypy: PASSED' -ForegroundColor Green } else { Write-Host '✖  Mypy: FAILED' -ForegroundColor Red } } else { Set-Content .reports/mypy.txt '–  Skipped: no workbench/ or scripts/ directory'; Write-Host '–  Skipped: no workbench/ or scripts/ directory' -ForegroundColor Cyan }; exit 0",
+      "group": "build",
+      "label": "Validate: Mypy",
+      "presentation": {
+        "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
       "command": "mkdir -Force .reports | Out-Null; $out = npx -q prettier --config .validate/.prettierrc.json --ignore-path .gitignore --ignore-path .validate/.prettierignore --no-error-on-unmatched-pattern --check '**/*.json' '**/*.yaml' '!.validate/**' '!node_modules/**' 2>&1; if ($out) { $out | Set-Content .reports/prettier_check.txt } else { Set-Content .reports/prettier_check.txt 'All matched files use Prettier code style!' }; $passed = Select-String -Quiet -Pattern 'Prettier code style', 'All matched files use Prettier code style' .reports/prettier_check.txt -ErrorAction SilentlyContinue; if (-not $passed -and $out) { $errs = @($out | Out-String -Stream | Where-Object { $_.Trim() }); if ($errs) { $errs | Select-Object -First 20 | ForEach-Object { Write-Host ('  ' + $_) }; if ($errs.Count -gt 20) { Write-Host ('  ... and ' + ($errs.Count - 20) + ' more lines (see .reports/prettier_check.txt)') } } }; Write-Host; if ($passed) { Write-Host '✔  Prettier: PASSED' -ForegroundColor Green } else { Write-Host '✖  Prettier: FAILED' -ForegroundColor Red }; exit 0",
       "group": "build",
       "label": "Validate: Prettier Check",
@@ -132,7 +145,7 @@
       "type": "shell"
     },
     {
-      "command": "mkdir -Force .reports | Out-Null; if (Test-Path tests) { $cov = @(); if (Test-Path workbench) { $cov += '--cov=workbench' }; if (Test-Path scripts) { $cov += '--cov=scripts' }; if ($cov.Count -eq 0) { $cov = @('--cov') }; $out = uv run pytest --color=yes $cov --cov-branch --cov-fail-under=100 --cov-report=term-missing 2>&1; $ec = $LASTEXITCODE; $clean = $out -replace '\\x1b\\[[0-9;]*[a-zA-Z]', ''; $clean | Set-Content .reports/coverage.txt; $out | ForEach-Object { Write-Host $_ }; Write-Host; if ($ec -eq 0) { Write-Host '✔  Pytest Coverage: PASSED' -ForegroundColor Green } else { Write-Host '✖  Pytest Coverage: FAILED' -ForegroundColor Red } } else { Set-Content .reports/coverage.txt '–  Skipped: no tests/ folder'; Write-Host '–  Skipped: no tests/ folder' -ForegroundColor Cyan }; exit 0",
+      "command": "mkdir -Force .reports | Out-Null; if (Test-Path tests) { $cov = @(); if (Test-Path workbench) { $cov += '--cov=workbench' }; if (Test-Path scripts) { $cov += '--cov=scripts' }; if (Test-Path ha_beta_dev) { $cov += '--cov=ha_beta_dev' }; if ($cov.Count -eq 0) { $cov = @('--cov') }; $out = uv run pytest --color=yes $cov --cov-branch --cov-fail-under=100 --cov-report=term-missing 2>&1; $ec = $LASTEXITCODE; $clean = $out -replace '\\x1b\\[[0-9;]*[a-zA-Z]', ''; $clean | Set-Content .reports/coverage.txt; $out | ForEach-Object { Write-Host $_ }; Write-Host; if ($ec -eq 0) { Write-Host '✔  Pytest Coverage: PASSED' -ForegroundColor Green } else { Write-Host '✖  Pytest Coverage: FAILED' -ForegroundColor Red } } else { Set-Content .reports/coverage.txt '–  Skipped: no tests/ folder'; Write-Host '–  Skipped: no tests/ folder' -ForegroundColor Cyan }; exit 0",
       "group": "build",
       "label": "Validate: Pytest Coverage",
       "presentation": {
@@ -253,6 +266,19 @@
       "type": "shell"
     },
     {
+      "command": "if (Test-Path workbench/check_ha_upstream.py) { uv run python workbench/check_ha_upstream.py; Write-Host; Write-Host '✔  IQS Upstream: report written (report-only — see .reports/ha_upstream.txt)' -ForegroundColor Green } else { Write-Host '–  Skipped: no workbench/check_ha_upstream.py' -ForegroundColor Cyan }; exit 0",
+      "group": "build",
+      "label": "IQS: Check Upstream",
+      "presentation": {
+        "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
       "command": "if (Test-Path scripts/check_changelog_header.py) { mkdir -Force .reports | Out-Null; $out = uv run python scripts/check_changelog_header.py 2>&1; $ec = $LASTEXITCODE; if ($out) { $out | Set-Content .reports/changelog_header.txt } else { Set-Content .reports/changelog_header.txt 'Changelog Header: PASSED' }; $passed = Select-String -Quiet 'carry the canonical Authoring Rules block' .reports/changelog_header.txt -ErrorAction SilentlyContinue; if ($out) { if ($passed) { $out | Where-Object { $_ -match '^(Total files checked:|\\[OK\\]|Summary:)' } | ForEach-Object { Write-Host $_ } } else { $errs = @($out | Out-String -Stream | Where-Object { $_.Trim() }); if ($errs) { $errs | Select-Object -First 20 | ForEach-Object { Write-Host ('  ' + $_) }; if ($errs.Count -gt 20) { Write-Host ('  ... and ' + ($errs.Count - 20) + ' more lines (see .reports/changelog_header.txt)') } } } }; Write-Host; if ($passed) { Write-Host '✔  Changelog Headers: PASSED' -ForegroundColor Green } else { Write-Host '✖  Changelog Headers: FAILED' -ForegroundColor Red } } else { Set-Content .reports/changelog_header.txt '–  Skipped: no scripts/check_changelog_header.py'; Write-Host '–  Skipped: no scripts/check_changelog_header.py' -ForegroundColor Cyan }; exit 0",
       "group": "build",
       "label": "Env: Check Changelog Headers",
@@ -334,9 +360,47 @@
       "type": "shell"
     },
     {
+      "command": "if (Test-Path ha_beta_dev) { pwsh -NoProfile -File scripts/Invoke-PreviewHaCheck.ps1 } else { Write-Host '–  Skipped: dev-workbench only' -ForegroundColor Cyan }; exit 0",
+      "label": "Theme: Run Preview HA Check",
+      "presentation": {
+        "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "if (Test-Path ha_beta_dev) { uv run --quiet --with playwright python -m workbench.check_theme_ui --url http://localhost:8123 --token-file ../themes/very-dark-black-ha-theme/.notes/ha_restart/token.txt --target-label very-dark-black-ha-dev --storage-dir ../themes/very-dark-black-ha-theme/.devcontainer/.devconfig/.storage --report-file ../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt } else { Write-Host '–  Skipped: dev-workbench only' -ForegroundColor Cyan }; exit 0",
+      "label": "Theme: Run UI Check (VDBT HA)",
+      "presentation": {
+        "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "mkdir -Force .reports | Out-Null; if (Test-Path ha_beta_dev) { uv run python -m workbench.check_report_staleness --mode preview-ha } else { Set-Content .reports/preview_ha.txt '–  Skipped: no ha_beta_dev/ directory'; Write-Host '–  Skipped: no ha_beta_dev/ directory' -ForegroundColor Cyan }; exit 0",
+      "group": "build",
+      "label": "Validate: Preview HA Check",
+      "presentation": {
+        "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
       "dependsOn": [
         "Validate: Ruff Lint",
         "Validate: Ruff Format Check",
+        "Validate: Mypy",
         "Validate: YAML Style",
         "Validate: Codespell",
         "Validate: Prettier Check",
@@ -348,7 +412,6 @@
         "Env: Check Release Plans",
         "Env: Check Changelog Headers",
         "Env: Check AGENTS.md",
-        "Env: Check Sensor Manifest",
         "Env: Check Suppressions",
         "Env: Check Host Tools",
         "Validate: Zizmor",
@@ -356,6 +419,8 @@
         "Env: Check Local Leaks",
         "Validate: Pytest Coverage",
         "Complexity: Check McCabe",
+        "Validate: Preview HA Check",
+        "Check: Suite Integrity (Validate All)",
         "Show: Summary Statistics (Validate All)",
         "Show: Results Summary (Validate All)"
       ],
@@ -461,7 +526,7 @@
         "Env: Check Release Plans",
         "Env: Check Changelog Headers",
         "Env: Check AGENTS.md",
-        "Env: Check Sensor Manifest",
+        "Check: Suite Integrity (Fix All Fast)",
         "Show: Summary Statistics (Fix All Fast)",
         "Show: Fix Results Summary (Fast)"
       ],
@@ -470,6 +535,50 @@
       "label": "Fix All Fast",
       "presentation": {
         "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "uv run python .workbench/check_suite_integrity.py --profile host-fix-fast; exit 0",
+      "label": "Check: Suite Integrity (Fix All Fast)",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "uv run python .workbench/check_suite_integrity.py --profile host-validate-fast; exit 0",
+      "label": "Check: Suite Integrity (Validate Fast)",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "uv run python .workbench/check_suite_integrity.py --profile host-fix-and-validate; exit 0",
+      "label": "Check: Suite Integrity (Fix and Validate)",
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "uv run python .workbench/check_suite_integrity.py --profile host-checks; exit 0",
+      "label": "Check: Suite Integrity (Validate All)",
+      "presentation": {
         "panel": "dedicated",
         "reveal": "always",
         "echo": false
@@ -568,7 +677,7 @@
         "Env: Check Release Plans",
         "Env: Check Changelog Headers",
         "Env: Check AGENTS.md",
-        "Env: Check Sensor Manifest",
+        "Check: Suite Integrity (Validate Fast)",
         "Show: Results Summary (Validate Fast)"
       ],
       "dependsOrder": "sequence",
@@ -593,6 +702,7 @@
         "Format: Apply PSScriptAnalyzer",
         "Validate: Ruff Lint",
         "Validate: Ruff Format Check",
+        "Validate: Mypy",
         "Validate: YAML Style",
         "Validate: Codespell",
         "Validate: Prettier Check",
@@ -604,7 +714,6 @@
         "Env: Check Release Plans",
         "Env: Check Changelog Headers",
         "Env: Check AGENTS.md",
-        "Env: Check Sensor Manifest",
         "Env: Check Suppressions",
         "Env: Check Host Tools",
         "Validate: Zizmor",
@@ -612,6 +721,8 @@
         "Env: Check Local Leaks",
         "Validate: Pytest Coverage",
         "Complexity: Check McCabe",
+        "Validate: Preview HA Check",
+        "Check: Suite Integrity (Fix and Validate)",
         "Show: Summary Statistics",
         "Show: Results Summary"
       ],

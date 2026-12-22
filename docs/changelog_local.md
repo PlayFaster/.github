@@ -2,9 +2,23 @@
 
 All changes to this project will be documented in this file. This is the detailed changelog, to include non user facing changes and intra-release changes.
 
+> [!IMPORTANT]
+>
+> ## Authoring Rules for AI Agents & Maintainers (`changelog_format.md`)
+>
+> 1. **Header Titles (`CF-101`)**: Must be direct, technical noun phrases in the format `Subsystem: Action and Outcome`.
+>    - **Banned**: Narrative riddles, poetic titles, full sentences, or literary abstractions ("Establishment", "Overhaul", "A Dead Field", "Advent").
+> 2. **Bullet Points (`CF-202`)**: Lead with bold outcome/verdict first (`- **[Subject/Verdict]**: [concrete technical explanation]`).
+>    - **Banned**: Conversational storytelling, journey narration ("We noticed...", "After looking into..."), or burying the fix at the end.
+> 3. **Voice & Register**: Direct, objective systems engineering prose (US spelling).
+> 4. **Granular Bumps Invariance**: Dependency updates must use individual bullets (`- **Validate Bump**: Update <pkg> from <v1> to <v2>`). Never collapse or summarize multiple bumps into one prose sentence.
+> 5. **Standard Headings Only (`CF-201`)**: Open with `### Summary`, then use only: Added, Changed, Fixed, Removed, Security, Deprecated, Bumps, Tests, Verified, Notes, Documentation, Deferred, Declined, Known, Records. Never invent synonyms.
+> 6. **Problem-First Summary (`CF-203`)**: The `### Summary` opens with what was wrong or missing and why the change was made, then what changed. A bump-only entry or a release entry (`Release:` or `Release -` in its title) is excepted.
+
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.22-dev1\] - 2026-12-22 - Tooling \& CI: Action and Validator Bumps, Ruff Floor, and Host Tasks Sync](#2022-dev1---2026-12-22---tooling--ci-action-and-validator-bumps-ruff-floor-and-host-tasks-sync)
   - [\[2.0.21\] - 2026-11-22 - Tooling \& CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy](#2021---2026-11-22---tooling--ci-ruff-and-prettier-bumps-queue-format-task-and-profile-copy)
   - [\[2.0.20\] - 2026-11-19 - Profile README plus tasks.json](#2020---2026-11-19---profile-readme-plus-tasksjson)
   - [\[2.0.19\] - 2026-11-16 - Maintenance: Shared CI Tool Bumps and Ruff HA Core Alignment](#2019---2026-11-16---maintenance-shared-ci-tool-bumps-and-ruff-ha-core-alignment)
@@ -88,8 +102,38 @@ All changes to this project will be documented in this file. This is the detaile
   - [\[1.0.3\] - 2026-05-24 - Continue on Error OFF CI Bumps](#103---2026-05-24---continue-on-error-off-ci-bumps)
   - [\[1.0.2\] - 2026-05-09- From Tags to SHA Hashes](#102---2026-05-09--from-tags-to-sha-hashes)
   - [\[1.0.1\] - 2026-05-09 - Initial Release](#101---2026-05-09---initial-release)
+  - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.22-dev1] - 2026-12-22 - Tooling & CI: Action and Validator Bumps, Ruff Floor, and Host Tasks Sync
+
+### Summary
+
+Shared CI action hashes, inline validation pins, and host task definitions had fallen behind upstream releases and `dev-workbench` tooling updates, leaving this repository without synced `Mypy`, `Suite Integrity`, upstream `IQS`, and preview-HA checks. This entry updates the Dependabot action pins (`codeql-action`, `hassfest`), bumps six inline and npm validation tool pins (`zizmor`, `ruff`, `check-jsonschema`, `mypy`, `prettier`, `prettier-plugin-sort-json`) plus the Ruff `required-version` floor, and syncs the updated `.vscode/tasks.json` task suite from `dev-workbench`.
+
+### Bumps
+
+- **CI Bump**: Update `zizmor` from `1.32.0` to `1.33.1` in `.github/workflows/validate-specific.yaml`.
+- **CI Bump**: Update `ruff` from `0.17.5` to `0.17.7` in `.github/workflows/validate-specific.yaml`.
+- **CI Bump**: Update `check-jsonschema` from `0.39.0` to `0.40.0` in `.github/workflows/validate-specific.yaml`.
+- **CI Bump**: Update `mypy` from `2.4.1` to `2.5.0` in `.github/workflows/validate-specific.yaml`.
+- **Validate Bump**: Update `prettier` from `3.10.1` to `3.10.3` in `package-lock.json`.
+- **Validate Bump**: Update `prettier-plugin-sort-json` from `4.2.0` to `4.3.0` in `package-lock.json`.
+
+### Dependabot Bumps
+
+- Bump github/codeql-action/analyze from 4.39.3 to 4.39.6 (#97)
+- Bump github/codeql-action/init from 4.39.3 to 4.39.6 (#96)
+- Bump home-assistant/actions/hassfest from 86d4564712fa02543c808e3a693dd04f9d3f8361 to 9e9565e68f5a70d874202871f4c4064d23814235 (#91)
+
+### Changed
+
+- **Shared Ruff Floor (`.validate/pyproject_common.toml`)**: Raised `required-version` from `">=0.17.4"` to `">=0.17.7"` to match the bumped CI pin.
+- **Host Validation Tasks (`.vscode/tasks.json`)**: Synced updates from `dev-workbench` (`v351`, `v354`, `v355`, `v367`, `v369`, `v375`):
+  - **Added**: `Validate: Mypy`, `Check: Suite Integrity (Fix All Fast)`, `Check: Suite Integrity (Validate Fast)`, `Check: Suite Integrity (Fix and Validate)`, `Check: Suite Integrity (Validate All)`, `IQS: Check Upstream`, `Theme: Run Preview HA Check`, `Theme: Run UI Check (VDBT HA)`, and `Validate: Preview HA Check`.
+  - **Rollup Wiring**: Added `Validate: Mypy` and `Validate: Preview HA Check` to `Validate All` and `Fix and Validate All`, added the matching `Check: Suite Integrity` task to all four rollup suites, and removed `Env: Check Sensor Manifest` from all four rollup suites.
+  - **Coverage Scope**: Updated `Validate: Pytest Coverage` to append `--cov=ha_beta_dev` when `ha_beta_dev/` is present.
 
 ## [2.0.21] - 2026-11-22 - Tooling & CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy
 
@@ -888,3 +932,9 @@ Four inline CI pins in `validate-specific.yaml` move to the dev-workbench versio
 ### Format
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Document Audit Status
+
+- **Callout Added**: 2026-12-07; canonical Authoring Rules block added (CF-101, CF-201, CF-202, CF-203)
+- **Entries**: entries dated before 2026-12-07 are not rewritten (`changelog_format.md` §3, records the correction rather than erasing it)
+- **Specification**: Follows `changelog_format.md` (maintainer engineering voice; zero data loss)
