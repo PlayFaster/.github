@@ -18,6 +18,7 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
   - [\[2.0.22-dev1\] - 2026-12-22 - Tooling \& CI: Action and Validator Bumps, Ruff Floor, and Host Tasks Sync](#2022-dev1---2026-12-22---tooling--ci-action-and-validator-bumps-ruff-floor-and-host-tasks-sync)
   - [\[2.0.21\] - 2026-11-22 - Tooling \& CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy](#2021---2026-11-22---tooling--ci-ruff-and-prettier-bumps-queue-format-task-and-profile-copy)
   - [\[2.0.20\] - 2026-11-19 - Profile README plus tasks.json](#2020---2026-11-19---profile-readme-plus-tasksjson)
@@ -105,6 +106,31 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.22] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset
+
+### Summary
+
+The shared release workflow attached a download file for integrations only, so theme releases carried no asset and HACS showed no download count for the theme. `release.yaml` now has a `theme` category that attaches the theme YAML to the release. Integration stubs need no change other than the pin. This release also carries the bumps of `[2.0.22-dev1]`.
+
+### Added
+
+- **Theme job (`.github/workflows/release.yaml`)**: `theme_release` checks out the tag, reads `filename` from `hacs.json`, and uploads `themes/<filename>` with `gh release upload --clobber`. It fails when `filename` is empty or the file does not exist. HACS downloads every asset on a theme release, so only that file is attached.
+- **`category` input (`.github/workflows/release.yaml`)**: `integration` (default) or `theme`. The name follows `validate.yaml`.
+
+### Changed
+
+- **`component_name` input**: Optional, because a theme has none. An integration call without it fails at the manifest version step.
+- **`zip_release` job**: Runs only for `category: integration`. Its steps are unchanged.
+
+### Documentation
+
+- **`release.yaml` (`README.md`, `AGENTS.md`)**: Added the workflow, its inputs and a theme example. Neither document described it before.
+- **Write permissions (`AGENTS.md`)**: Corrected the statement that `codeql.yaml` holds the only write permission. Both `release.yaml` jobs declare `contents: write`.
+
+### Notes
+
+- **Pin order**: Project stubs can use the theme mode only after this version is on `main`, because a stub runs the shared workflow from GitHub at its pinned commit.
 
 ## [2.0.22-dev1] - 2026-12-22 - Tooling & CI: Action and Validator Bumps, Ruff Floor, and Host Tasks Sync
 
