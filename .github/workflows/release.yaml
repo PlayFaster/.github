@@ -1,9 +1,11 @@
-# Shared release workflow for PlayFaster Home Assistant integrations.
-# Builds a HACS-compatible zip of the custom component and attaches it to an
-# already-published GitHub release. Each project's release.yaml stub calls this
-# workflow via workflow_call on `release: [published]`.
+# Shared release workflow for PlayFaster Home Assistant projects.
+# Attaches the file HACS downloads to an already-published GitHub release. Each
+# project's release.yaml stub calls this workflow via workflow_call on
+# `release: [published]`. The category input selects the job:
+#   integration - builds a HACS-compatible zip of the custom component
+#   theme       - attaches the theme YAML named by `filename` in hacs.json
 #
-# HACS extracts the asset directly into custom_components/<domain>/ (see
+# Integration zip: HACS extracts the asset directly into custom_components/<domain>/ (see
 # hacs/integration base.py: zip_file.extractall(self.content.path.local)), so the
 # archive must contain the component files at its ROOT — no leading directory.
 
@@ -12,10 +14,18 @@ name: "Release (Shared)"
 "on":
   workflow_call:
     inputs:
-      component_name:
-        required: true
+      category:
+        required: false
         type: string
-        description: "Custom component directory name under custom_components/"
+        default: "integration"
+        description: "Project type: 'integration' or 'theme'"
+      component_name:
+        required: false
+        type: string
+        default: ""
+        description:
+          "Custom component directory name under custom_components/ (integration only,
+          required there)"
       tag:
         required: true
         type: string
@@ -25,8 +35,8 @@ name: "Release (Shared)"
         type: string
         default: ""
         description:
-          "Asset filename. Defaults to <component_name>.zip. Must match `filename` in
-          hacs.json."
+          "Asset filename (integration only). Defaults to <component_name>.zip. Must
+          match `filename` in hacs.json."
 
 permissions:
   contents: read
@@ -34,6 +44,7 @@ permissions:
 jobs:
   zip_release:
     name: "Build & Attach HACS Zip"
+    if: ${{ inputs.category == 'integration' }}
     permissions:
       contents: write # Required to upload the zip asset onto the release
     runs-on: ubuntu-latest
@@ -105,3 +116,41 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: gh release upload "$RELEASE_TAG" "${RUNNER_TEMP}/${ASSET_NAME}" --clobber
+
+  theme_release:
+    name: "Attach Theme YAML"
+    if: ${{ inputs.category == 'theme' }}
+    permissions:
+      contents: write # Required to upload the theme asset onto the release
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Checkout Repository
+        # Tag @v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # Attach the file from the tagged tree, not the default branch.
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Resolve Theme File
+        # HACS matches the asset to `filename` in hacs.json for the download count.
+        run: |
+          FILENAME="$(jq -r '.filename // empty' hacs.json)"
+          if [ -z "$FILENAME" ]; then
+            echo "::error file=hacs.json::filename must name the theme file"
+            exit 1
+          fi
+          if [ ! -f "themes/${FILENAME}" ]; then
+            echo "::error file=hacs.json::themes/${FILENAME} does not exist"
+            exit 1
+          fi
+          echo "FILENAME=${FILENAME}" >> "$GITHUB_ENV"
+
+      - name: Attach Theme to Release
+        # HACS downloads every asset on a theme release, so only this file is attached.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$RELEASE_TAG" "themes/$FILENAME" --clobber

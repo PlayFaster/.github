@@ -65,9 +65,12 @@ All `uses:` references are pinned to a full SHA commit hash (not a tag). The hum
 
 The shared workflows declare `permissions: contents: read` at workflow level. All jobs in `validate-specific.yaml` have explicit job-level `permissions: contents: read`. **No validation job requires write access** — the Gist badge update in `test_val` uses `GIST_SECRET` (a PAT), not the GITHUB_TOKEN.
 
-The one exception in this repo is outside validation: `codeql.yaml`'s `analyze` job needs `security-events: write` to upload its SARIF results (see **Other Workflows** below).
+Two workflows outside validation need write access (see **Other Workflows** below):
 
-Integration stubs require no job-level permissions block — the workflow-level `permissions: contents: read` is sufficient. Theme stubs are the same.
+- `codeql.yaml`: the `analyze` job needs `security-events: write` to upload its SARIF results.
+- `release.yaml`: both jobs need `contents: write` to attach the asset to the release. The calling stub must grant it at job level.
+
+Integration validation stubs require no job-level permissions block — the workflow-level `permissions: contents: read` is sufficient. Theme validation stubs are the same.
 
 **Integration:**
 
@@ -129,14 +132,26 @@ Zizmor audits `.github/` in the calling repo with `--pedantic`. Blocking (`conti
 
 ## Other Workflows
 
-Validation is not the only thing this repo ships. Two more files exist in `.github/workflows/`:
+Validation is not the only thing this repo ships. Three more files exist in `.github/workflows/`:
 
 | Workflow | Trigger | Purpose |
 | :-- | :-- | :-- |
-| `codeql.yaml` | `workflow_call` | Reusable CodeQL analysis (Python) for integration repos. Each integration's own `codeql.yml` calls it. Its `analyze` job declares `security-events: write` — required to upload SARIF to GitHub Security, and the only write permission anywhere in this repo. |
+| `codeql.yaml` | `workflow_call` | Reusable CodeQL analysis (Python) for integration repos. Each integration's own `codeql.yml` calls it. Its `analyze` job declares `security-events: write` — required to upload SARIF to GitHub Security, the only permission of that kind in this repo. |
+| `release.yaml` | `workflow_call` | Attaches the HACS download file to a published release. Each project's own `release.yaml` calls it on `release: [published]`. `zip_release` serves integrations and `theme_release` serves the theme; both declare `contents: write`. |
 | `validate-self.yaml` | `push` (main, dev), `pull_request`, weekly cron (Sun 00:00) | How this repo validates **itself**. Calls the local `./.github/workflows/validate.yaml` with `category: standard` — a local path, not a SHA-pinned external reference. Uses a `concurrency` group with `cancel-in-progress`. |
 
-`codeql.yaml` is a genuinely separate entry point: it is **not** reached through `validate.yaml`, and the category input does not gate it.
+`codeql.yaml` and `release.yaml` are separate entry points: they are **not** reached through `validate.yaml`. `release.yaml` has a `category` input of its own.
+
+### `release.yaml` Inputs
+
+| Input | Required | Default | Description |
+| :-- | :-- | :-- | :-- |
+| `category` | No | `integration` | `integration` builds and attaches a component zip. `theme` attaches the theme YAML named by `filename` in `hacs.json` |
+| `component_name` | Integration only | `""` | `custom_components/` subdirectory name |
+| `tag` | Yes | None | Release tag the asset is attached to |
+| `asset_name` | No | `<component_name>.zip` | Zip file name (integration only). Must match `filename` in `hacs.json` |
+
+An integration zip needs `zip_release: true` in `hacs.json`, and a manifest version that matches the tag. A theme needs only `filename`, and the file must exist under `themes/`. HACS downloads every asset on a theme release, so attach nothing else to one.
 
 ## Local Development (Windows Host)
 

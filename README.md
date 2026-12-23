@@ -12,6 +12,7 @@ Shared GitHub configuration for **PlayFaster Home Assistant projects** — reusa
   - [✅ Validation Jobs](#-validation-jobs)
     - [Pinning](#pinning)
   - [🧩 Other Workflows](#-other-workflows)
+    - [Release Workflow](#release-workflow)
   - [🔄 Dependabot](#-dependabot)
   - [📄 License](#-license)
 
@@ -124,7 +125,36 @@ Besides the validation pair, this repo ships:
 | Workflow | Trigger | Purpose |
 | :-- | :-- | :-- |
 | `codeql.yaml` | `workflow_call` | Reusable CodeQL analysis (Python) for integration repos, called by each repo's own `codeql.yml`. Separate entry point — not reached via `validate.yaml`. Its `analyze` job needs `security-events: write` to upload SARIF results; every validation job is read-only. |
+| `release.yaml` | `workflow_call` | Attaches the file HACS downloads to a published release: a component zip for integrations, or the theme YAML for themes. Called by each repo's own `release.yaml`. Needs `contents: write`, granted by the calling job. |
 | `validate-self.yaml` | push (main, dev), pull_request, weekly cron | Validates this repository itself by calling the local `validate.yaml` with `category: standard`. |
+
+### Release Workflow
+
+| Input | Required | Default | Description |
+| :-- | :-- | :-- | :-- |
+| `category` | No | `integration` | `integration` builds and attaches a component zip. `theme` attaches the theme YAML named by `filename` in `hacs.json` |
+| `component_name` | Integration only | `""` | `custom_components/` subdirectory name |
+| `tag` | Yes | None | Release tag the asset is attached to |
+| `asset_name` | No | `<component_name>.zip` | Zip file name (integration only). Must match `filename` in `hacs.json` |
+
+Example theme job, in a workflow triggered by `release: types: [published]`:
+
+```yaml
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    # Branch @main v2.0.22
+    uses: PlayFaster/.github/.github/workflows/release.yaml@<sha>
+    with:
+      category: theme
+      tag: ${{ github.event.release.tag_name }}
+```
+
+An integration passes `component_name` instead of `category: theme`.
 
 ## 🔄 Dependabot
 

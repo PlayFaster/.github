@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.0.22] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset
+
+### Summary
+
+The shared release workflow attached a download file for integrations only, so theme releases carried no asset and HACS showed no download count for the theme. `release.yaml` now has a `theme` category that attaches the theme YAML to the release. This release also updates the shared CI pins.
+
+### Added
+
+- **Theme releases (`release.yaml`)**: `category: theme` attaches the theme YAML named by `filename` in `hacs.json`. The default, `integration`, builds the component zip as before.
+
+### Bumps
+
+- **CI Bump**: Update `zizmor` from `1.32.0` to `1.33.1`
+- **CI Bump**: Update `ruff` from `0.17.5` to `0.17.7`
+- **CI Bump**: Update `check-jsonschema` from `0.39.0` to `0.40.0`
+- **CI Bump**: Update `mypy` from `2.4.1` to `2.5.0`
+- **Validate Bump**: Update `prettier` from `3.10.1` to `3.10.3`
+- **Validate Bump**: Update `prettier-plugin-sort-json` from `4.2.0` to `4.3.0`
+
+### Dependabot Bumps
+
+- Bump github/codeql-action/analyze from 4.39.3 to 4.39.6 (#97)
+- Bump github/codeql-action/init from 4.39.3 to 4.39.6 (#96)
+- Bump home-assistant/actions/hassfest from 86d4564712fa02543c808e3a693dd04f9d3f8361 to 9e9565e68f5a70d874202871f4c4064d23814235 (#91)
+
+### Changed
+
+- **Shared Ruff Floor (`.validate/pyproject_common.toml`)**: Raised `required-version` to `">=0.17.7"`.
+
+### Documentation
+
+- **Release workflow (`README.md`)**: Added `release.yaml`, its inputs and a theme example.
+
 ## [2.0.21] - 2026-11-22 - Tooling & CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy
 
 ### Summary
