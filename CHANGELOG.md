@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.0.23] - 2026-12-23 - Release Workflow: Theme Download Asset Removed
+
+### Summary
+
+`v2.0.22` added a theme mode that attached the theme YAML to each release for a download count. The Home Assistant Marketplace never downloads that file, so the count would have missed Marketplace installs. The theme mode is removed, and the release workflow serves integrations only. All other `v2.0.22` updates remain.
+
+### Removed
+
+- **Theme releases (`release.yaml`)**: Removed the `category` input and the job that attached the theme YAML. Integration releases work as before.
+
+### Dependabot Bumps
+
+- Bump github/codeql-action/analyze from 4.39.6 to 4.39.7 (#97)
+- Bump github/codeql-action/init from 4.39.6 to 4.39.7 (#96)
+
+### Documentation
+
+- **Release workflow (`README.md`)**: Describes integrations only, with an integration example.
+
 ## [2.0.22] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset
 
 ### Summary
@@ -421,6 +440,8 @@ Four inline CI pins in `validate-specific.yaml` move to the dev-workbench versio
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - [Changelog .github Repo](#changelog-github-repo)
+  - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
+  - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
   - [\[2.0.21\] - 2026-11-22 - Tooling \& CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy](#2021---2026-11-22---tooling--ci-ruff-and-prettier-bumps-queue-format-task-and-profile-copy)
   - [\[2.0.20\] - 2026-11-19 - Profile README plus tasks.json](#2020---2026-11-19---profile-readme-plus-tasksjson)
   - [\[2.0.19\] - 2026-11-16 - Maintenance: Shared CI Tool Bumps and Ruff HA Core Alignment](#2019---2026-11-16---maintenance-shared-ci-tool-bumps-and-ruff-ha-core-alignment)
