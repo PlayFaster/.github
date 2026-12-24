@@ -146,7 +146,7 @@ jobs:
   release:
     permissions:
       contents: write
-    # Branch @main v2.0.23
+    # Branch @main v2.0.24
     uses: PlayFaster/.github/.github/workflows/release.yaml@<sha>
     with:
       component_name: your_component

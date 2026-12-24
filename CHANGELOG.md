@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.0.24] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted
+
+### Summary
+
+The `v2.0.23` validation failed on GitHub because `github.com` answered one README link with status 429 (too many requests). The link check counted that answer as a dead link. It now accepts status 429, and links that do not exist still fail.
+
+### Fixed
+
+- **README link check (`.validate/.mlc_config.json`)**: Status 429 counts as a working link.
+
 ## [2.0.23] - 2026-12-23 - Release Workflow: Theme Download Asset Removed
 
 ### Summary
@@ -440,6 +450,7 @@ Four inline CI pins in `validate-specific.yaml` move to the dev-workbench versio
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - [Changelog .github Repo](#changelog-github-repo)
+  - [\[2.0.24\] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted](#2024---2026-12-23---readme-link-check-rate-limited-links-accepted)
   - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
   - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
   - [\[2.0.21\] - 2026-11-22 - Tooling \& CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy](#2021---2026-11-22---tooling--ci-ruff-and-prettier-bumps-queue-format-task-and-profile-copy)

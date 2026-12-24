@@ -18,6 +18,7 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.24\] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted](#2024---2026-12-23---readme-link-check-rate-limited-links-accepted)
   - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
   - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
   - [\[2.0.22-dev1\] - 2026-12-22 - Tooling \& CI: Action and Validator Bumps, Ruff Floor, and Host Tasks Sync](#2022-dev1---2026-12-22---tooling--ci-action-and-validator-bumps-ruff-floor-and-host-tasks-sync)
@@ -107,6 +108,30 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.24] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted
+
+### Summary
+
+The `v2.0.23` push to `dev` failed in `Validate Self`, job `File Integrity`, step `Check README Links`. `github.com` answered the README badge link `https://github.com/PlayFaster/.github/commits/main` with status 429 (too many requests), and the checker accepts status 200 only. The link works, and no `v2.0.23` change caused the failure. The link check now accepts status 429.
+
+### Fixed
+
+- **README link check (`.validate/.mlc_config.json`)**: Added `aliveStatusCodes: [200, 429]`. The file is a synced copy of `workbench/lint/.mlc_config.json` in `dev-workbench`, which has the same change.
+
+### Verified
+
+- **Checker behavior**: `markdown-link-check` `3.8.7`, the version pinned by the action, against a local server. Status 429 fails with the old configuration and passes with the new one. Status 404 fails with both.
+- **`README.md`**: All 16 links pass with the new configuration.
+
+### Declined
+
+- **`retryOn429`**: The checker supports a retry after a delay. The delay is set by the server, so it can hold the job, and the check still fails when the limit has not reset.
+
+### Known
+
+- **Broken link during a rate limit**: A link that does not exist passes while the server answers 429. The next run without a rate limit reports it.
+- **Other projects**: Each project uses its own copy of the configuration and has the previous behavior until the next `dev-workbench` sync.
 
 ## [2.0.23] - 2026-12-23 - Release Workflow: Theme Download Asset Removed
 
