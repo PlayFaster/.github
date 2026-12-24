@@ -68,7 +68,7 @@ The shared workflows declare `permissions: contents: read` at workflow level. Al
 Two workflows outside validation need write access (see **Other Workflows** below):
 
 - `codeql.yaml`: the `analyze` job needs `security-events: write` to upload its SARIF results.
-- `release.yaml`: both jobs need `contents: write` to attach the asset to the release. The calling stub must grant it at job level.
+- `release.yaml`: the `zip_release` job needs `contents: write` to attach the zip to the release. The calling stub must grant it at job level.
 
 Integration validation stubs require no job-level permissions block — the workflow-level `permissions: contents: read` is sufficient. Theme validation stubs are the same.
 
@@ -137,21 +137,20 @@ Validation is not the only thing this repo ships. Three more files exist in `.gi
 | Workflow | Trigger | Purpose |
 | :-- | :-- | :-- |
 | `codeql.yaml` | `workflow_call` | Reusable CodeQL analysis (Python) for integration repos. Each integration's own `codeql.yml` calls it. Its `analyze` job declares `security-events: write` — required to upload SARIF to GitHub Security, the only permission of that kind in this repo. |
-| `release.yaml` | `workflow_call` | Attaches the HACS download file to a published release. Each project's own `release.yaml` calls it on `release: [published]`. `zip_release` serves integrations and `theme_release` serves the theme; both declare `contents: write`. |
+| `release.yaml` | `workflow_call` | Builds the component zip and attaches it to a published release. Each integration's own `release.yaml` calls it on `release: [published]`. Its `zip_release` job declares `contents: write`. The theme does not use it. |
 | `validate-self.yaml` | `push` (main, dev), `pull_request`, weekly cron (Sun 00:00) | How this repo validates **itself**. Calls the local `./.github/workflows/validate.yaml` with `category: standard` — a local path, not a SHA-pinned external reference. Uses a `concurrency` group with `cancel-in-progress`. |
 
-`codeql.yaml` and `release.yaml` are separate entry points: they are **not** reached through `validate.yaml`. `release.yaml` has a `category` input of its own.
+`codeql.yaml` and `release.yaml` are separate entry points: they are **not** reached through `validate.yaml`.
 
 ### `release.yaml` Inputs
 
 | Input | Required | Default | Description |
 | :-- | :-- | :-- | :-- |
-| `category` | No | `integration` | `integration` builds and attaches a component zip. `theme` attaches the theme YAML named by `filename` in `hacs.json` |
-| `component_name` | Integration only | `""` | `custom_components/` subdirectory name |
+| `component_name` | Yes | None | `custom_components/` subdirectory name |
 | `tag` | Yes | None | Release tag the asset is attached to |
-| `asset_name` | No | `<component_name>.zip` | Zip file name (integration only). Must match `filename` in `hacs.json` |
+| `asset_name` | No | `<component_name>.zip` | Zip file name. Must match `filename` in `hacs.json` |
 
-An integration zip needs `zip_release: true` in `hacs.json`, and a manifest version that matches the tag. A theme needs only `filename`, and the file must exist under `themes/`. HACS downloads every asset on a theme release, so attach nothing else to one.
+The zip needs `zip_release: true` in `hacs.json`, and a manifest version that matches the tag. The theme has no release workflow: HACS and the Marketplace install it from the repository, so its releases carry no asset.
 
 ## Local Development (Windows Host)
 

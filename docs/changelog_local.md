@@ -18,6 +18,8 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.24\] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted](#2024---2026-12-23---readme-link-check-rate-limited-links-accepted)
+  - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
   - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
   - [\[2.0.22-dev1\] - 2026-12-22 - Tooling \& CI: Action and Validator Bumps, Ruff Floor, and Host Tasks Sync](#2022-dev1---2026-12-22---tooling--ci-action-and-validator-bumps-ruff-floor-and-host-tasks-sync)
   - [\[2.0.21\] - 2026-11-22 - Tooling \& CI: Ruff and Prettier Bumps, Queue Format Task, and Profile Copy](#2021---2026-11-22---tooling--ci-ruff-and-prettier-bumps-queue-format-task-and-profile-copy)
@@ -106,6 +108,63 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.24] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted
+
+### Summary
+
+The `v2.0.23` push to `dev` failed in `Validate Self`, job `File Integrity`, step `Check README Links`. `github.com` answered the README badge link `https://github.com/PlayFaster/.github/commits/main` with status 429 (too many requests), and the checker accepts status 200 only. The link works, and no `v2.0.23` change caused the failure. The link check now accepts status 429.
+
+### Fixed
+
+- **README link check (`.validate/.mlc_config.json`)**: Added `aliveStatusCodes: [200, 429]`. The file is a synced copy of `workbench/lint/.mlc_config.json` in `dev-workbench`, which has the same change.
+
+### Verified
+
+- **Checker behavior**: `markdown-link-check` `3.8.7`, the version pinned by the action, against a local server. Status 429 fails with the old configuration and passes with the new one. Status 404 fails with both.
+- **`README.md`**: All 16 links pass with the new configuration.
+
+### Declined
+
+- **`retryOn429`**: The checker supports a retry after a delay. The delay is set by the server, so it can hold the job, and the check still fails when the limit has not reset.
+
+### Known
+
+- **Broken link during a rate limit**: A link that does not exist passes while the server answers 429. The next run without a rate limit reports it.
+- **Other projects**: Each project uses its own copy of the configuration and has the previous behavior until the next `dev-workbench` sync.
+
+## [2.0.23] - 2026-12-23 - Release Workflow: Theme Download Asset Removed
+
+### Summary
+
+The theme mode added in `v2.0.22` attached the theme YAML to each release so that HACS would show a download count. The Home Assistant Marketplace installs a theme without `zip_release` from the repository archive and never requests that file, and HACS cannot run on Home Assistant 2026.11 or later. The count would therefore have missed most installs. The theme mode is removed. The CodeQL, Hassfest and validator updates of `v2.0.22` remain.
+
+### Removed
+
+- **Theme job (`.github/workflows/release.yaml`)**: Removed `theme_release`, which uploaded `themes/<filename>` to the release.
+- **`category` input (`.github/workflows/release.yaml`)**: Removed, because the workflow serves integrations only.
+
+### Changed
+
+- **`component_name` input**: Required again, as in `v2.0.21`. The file is identical to its `v2.0.21` version.
+
+### Dependabot Bumps
+
+- Bump github/codeql-action/analyze from 4.39.6 to 4.39.7 (#97)
+- Bump github/codeql-action/init from 4.39.6 to 4.39.7 (#96)
+
+### Documentation
+
+- **`release.yaml` (`README.md`, `AGENTS.md`)**: The inputs, example and permission notes describe integrations only.
+
+### Declined
+
+- **Zip asset for themes**: A zip with `zip_release: true` would count Marketplace installs. It would also make each install depend on the GitHub API, which allows 60 requests an hour without a connected GitHub account, and remove the fallback to the repository.
+
+### Notes
+
+- **Theme stub**: The theme's own `release.yaml` calls the removed mode at the `v2.0.22` commit. It has to be deleted from the theme repository, not moved to the new pin.
+- **Integration stubs**: They pass `component_name` and `tag`, so they work at either pin.
 
 ## [2.0.22] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset
 
