@@ -372,7 +372,7 @@
       "type": "shell"
     },
     {
-      "command": "if (Test-Path ha_beta_dev) { uv run --quiet --with playwright python -m workbench.check_theme_ui --url http://localhost:8123 --token-file ../themes/very-dark-black-ha-theme/.notes/ha_restart/token.txt --target-label very-dark-black-ha-dev --storage-dir ../themes/very-dark-black-ha-theme/.devcontainer/.devconfig/.storage --report-file ../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt } else { Write-Host '–  Skipped: dev-workbench only' -ForegroundColor Cyan }; exit 0",
+      "command": "if (Test-Path ha_beta_dev) { Remove-Item ../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt -Force -ErrorAction SilentlyContinue; uv run --quiet --with playwright python -m workbench.check_theme_ui --theme ../themes/very-dark-black-ha-theme/themes/very_dark_black_ha_theme.yaml --url http://localhost:8123 --token-file ../themes/very-dark-black-ha-theme/.notes/ha_restart/token.txt --target-label very-dark-black-ha-dev --storage-dir ../themes/very-dark-black-ha-theme/.devcontainer/.devconfig/.storage --report-file ../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt } else { Write-Host '–  Skipped: dev-workbench only' -ForegroundColor Cyan }; exit 0",
       "label": "Theme: Run UI Check (VDBT HA)",
       "presentation": {
         "clear": true,

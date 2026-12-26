@@ -18,6 +18,8 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.25-dev2\] - 2026-12-26 - Tooling \& CI: Ruff Bump to 0.17.8 and Theme UI Check Task Sync](#2025-dev2---2026-12-26---tooling--ci-ruff-bump-to-0178-and-theme-ui-check-task-sync)
+  - [\[2.0.25-dev1\] - 2026-12-26 - Dependabot: pre-commit Entry Removed](#2025-dev1---2026-12-26---dependabot-pre-commit-entry-removed)
   - [\[2.0.24\] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted](#2024---2026-12-23---readme-link-check-rate-limited-links-accepted)
   - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
   - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
@@ -108,6 +110,35 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.25-dev2] - 2026-12-26 - Tooling & CI: Ruff Bump to 0.17.8 and Theme UI Check Task Sync
+
+### Summary
+
+The shared Ruff CI pin, Ruff `required-version` floor, and `Theme: Run UI Check (VDBT HA)` task command had fallen behind the `ruff` `0.17.8` bump and `dev-workbench` `v386` (where `--theme` became required and stale UI reports needed deleting before a run). This entry bumps `ruff` to `0.17.8` in the workflow and common config and syncs the updated task command in `.vscode/tasks.json`.
+
+### Bumps
+
+- **CI Bump**: Update `ruff` from `0.17.7` to `0.17.8` in `.github/workflows/validate-specific.yaml`.
+
+### Changed
+
+- **Shared Ruff Floor (`.validate/pyproject_common.toml`)**: Raised `required-version` from `">=0.17.7"` to `">=0.17.8"` to match the bumped CI pin.
+- **Theme UI Check Task (`.vscode/tasks.json`)**: Updated `Theme: Run UI Check (VDBT HA)` to remove `../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt` before running (so a stopped run leaves no old pass) and pass `--theme ../themes/very-dark-black-ha-theme/themes/very_dark_black_ha_theme.yaml` (`dev-workbench` `v386`).
+
+## [2.0.25-dev1] - 2026-12-26 - Dependabot: pre-commit Entry Removed
+
+### Summary
+
+`dependabot.yml` listed the `pre-commit` ecosystem, but this repository has no `.pre-commit-config.yaml`. The weekly Dependabot run for that entry failed with `dependency_file_not_found`. The entry is removed.
+
+### Removed
+
+- **`pre-commit` entry (`.github/dependabot.yml`)**: `github-actions` and `pip` remain, with the same schedule and cooldown.
+
+### Documentation
+
+- **Dependabot ecosystems (`README.md`, `AGENTS.md`)**: List `github-actions` and `pip` only.
 
 ## [2.0.24] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted
 
