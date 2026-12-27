@@ -18,6 +18,7 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.26-dev1\] - 2026-12-27 - Tooling \& CI: Local Link Check and Theme UI Check Task Sync](#2026-dev1---2026-12-27---tooling--ci-local-link-check-and-theme-ui-check-task-sync)
   - [\[2.0.25\] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump](#2025---2026-12-27---release-test-package-version-limits-and-ruff-bump)
   - [\[2.0.25-dev3\] - 2026-12-26 - Validation Workflow: Home Assistant Version Limits for Test Packages](#2025-dev3---2026-12-26---validation-workflow-home-assistant-version-limits-for-test-packages)
   - [\[2.0.25-dev2\] - 2026-12-26 - Tooling \& CI: Ruff Bump to 0.17.8 and Theme UI Check Task Sync](#2025-dev2---2026-12-26---tooling--ci-ruff-bump-to-0178-and-theme-ui-check-task-sync)
@@ -112,6 +113,24 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.26-dev1] - 2026-12-27 - Tooling & CI: Local Link Check and Theme UI Check Task Sync
+
+### Summary
+
+No local task reported Markdown links that do not open on the computer: a missing file, a missing heading, or a line number past the end of a file. The host task file now contains `Validate: Local Links`, synced from `dev-workbench` v390, and it reports no broken link in this repository.
+
+### Added
+
+- **`Validate: Local Links` (`.vscode/tasks.json`)**: Runs `.workbench/check_local_links.py` in `Validate All`, `Validate Fast (Docs & Style)` and `Fix and Validate All`, writes `.reports/local_links.txt` and always exits 0.
+
+### Changed
+
+- **`Theme: Run UI Check (VDBT HA)` (`.vscode/tasks.json`)**: The command is `workbench/check_theme_ui.py --vdbt`, which holds the options that the task named before (`dev-workbench` v389). The task runs in `dev-workbench` only.
+
+### Documentation
+
+- **Task table (`AGENTS.md`)**: Row for `Validate: Local Links` added.
 
 ## [2.0.25] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump
 

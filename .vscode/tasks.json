@@ -80,6 +80,20 @@
       "type": "shell"
     },
     {
+      "command": "Remove-Item .reports/local_links.txt -ErrorAction SilentlyContinue; uv run -q python .workbench/check_local_links.py; exit 0",
+      "group": "build",
+      "detail": "Reports Markdown links that do not open on this computer: a missing target, a file:/// address without a drive letter, a missing heading and a line number past the end. Files in archive folders and files with the local-links-disable-file comment are skipped. Report-only: always exits 0, so it never aborts Validate All.",
+      "label": "Validate: Local Links",
+      "presentation": {
+        "clear": true,
+        "panel": "dedicated",
+        "reveal": "always",
+        "echo": false
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
       "command": "mkdir -Force .reports | Out-Null; $null = git rev-parse --is-inside-work-tree 2>$null; if ($LASTEXITCODE -eq 0) { $f = git ls-files -- '*.yaml' '*.yml' 2>$null; if ($f) { $out = uv run -q --with yamllint yamllint -c .validate/.yamllint $f 2>&1; $ec = $LASTEXITCODE; if ($ec -eq 0) { Set-Content .reports/yaml_lint.txt '' } else { $out | Set-Content .reports/yaml_lint.txt } } else { $ec = 0; Set-Content .reports/yaml_lint.txt ''; Write-Host 'No tracked YAML files.' } } else { $out = uv run -q --with yamllint yamllint -c .validate/.yamllint . 2>&1; $ec = $LASTEXITCODE; if ($ec -eq 0) { Set-Content .reports/yaml_lint.txt '' } else { $out | Set-Content .reports/yaml_lint.txt } }; if ($ec -ne 0 -and $out) { $errs = @($out | Out-String -Stream | Where-Object { $_.Trim() }); if ($errs) { $errs | Select-Object -First 20 | ForEach-Object { Write-Host ('  ' + $_) }; if ($errs.Count -gt 20) { Write-Host ('  ... and ' + ($errs.Count - 20) + ' more lines (see .reports/yaml_lint.txt)') } } }; Write-Host; if ($ec -eq 0) { Write-Host '✔  YAML Lint: PASSED' -ForegroundColor Green } else { Write-Host '✖  YAML Lint: FAILED' -ForegroundColor Red }; exit 0",
       "group": "build",
       "label": "Validate: YAML Style",
@@ -372,7 +386,7 @@
       "type": "shell"
     },
     {
-      "command": "if (Test-Path ha_beta_dev) { Remove-Item ../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt -Force -ErrorAction SilentlyContinue; uv run --quiet --with playwright python -m workbench.check_theme_ui --theme ../themes/very-dark-black-ha-theme/themes/very_dark_black_ha_theme.yaml --url http://localhost:8123 --token-file ../themes/very-dark-black-ha-theme/.notes/ha_restart/token.txt --target-label very-dark-black-ha-dev --storage-dir ../themes/very-dark-black-ha-theme/.devcontainer/.devconfig/.storage --report-file ../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt } else { Write-Host '–  Skipped: dev-workbench only' -ForegroundColor Cyan }; exit 0",
+      "command": "if (Test-Path ha_beta_dev) { uv run --quiet workbench/check_theme_ui.py --vdbt } else { Write-Host '–  Skipped: dev-workbench only' -ForegroundColor Cyan }; exit 0",
       "label": "Theme: Run UI Check (VDBT HA)",
       "presentation": {
         "clear": true,
@@ -405,6 +419,7 @@
         "Validate: Codespell",
         "Validate: Prettier Check",
         "Validate: Markdown Style",
+        "Validate: Local Links",
         "Env: Check Tasks Conformance",
         "Env: Check Shared Prompts",
         "Env: Check Prompt Cadence",
@@ -669,6 +684,7 @@
         "Validate: Ruff Format Check",
         "Validate: Prettier Check",
         "Validate: Markdown Style",
+        "Validate: Local Links",
         "Validate: Codespell",
         "Validate: YAML Style",
         "Env: Check Tasks Conformance",
@@ -707,6 +723,7 @@
         "Validate: Codespell",
         "Validate: Prettier Check",
         "Validate: Markdown Style",
+        "Validate: Local Links",
         "Env: Check Tasks Conformance",
         "Env: Check Shared Prompts",
         "Env: Check Prompt Cadence",

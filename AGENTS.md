@@ -176,6 +176,7 @@ Run via **Terminal → Run Task** in VS Code:
 | `Validate: Ruff Format Check` | Ruff format check |
 | `Validate: Prettier Check` | Prettier check — json, yaml |
 | `Validate: Markdown Style` | markdownlint check |
+| `Validate: Local Links` | Markdown links that do not open on this computer |
 | `Validate: YAML Style` | yamllint check |
 | `Validate: Codespell` | Spell check |
 | `Validate: Zizmor` | GitHub Actions workflow security audit |
