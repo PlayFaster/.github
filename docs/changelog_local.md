@@ -18,6 +18,10 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.25\] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump](#2025---2026-12-27---release-test-package-version-limits-and-ruff-bump)
+  - [\[2.0.25-dev3\] - 2026-12-26 - Validation Workflow: Home Assistant Version Limits for Test Packages](#2025-dev3---2026-12-26---validation-workflow-home-assistant-version-limits-for-test-packages)
+  - [\[2.0.25-dev2\] - 2026-12-26 - Tooling \& CI: Ruff Bump to 0.17.8 and Theme UI Check Task Sync](#2025-dev2---2026-12-26---tooling--ci-ruff-bump-to-0178-and-theme-ui-check-task-sync)
+  - [\[2.0.25-dev1\] - 2026-12-26 - Dependabot: pre-commit Entry Removed](#2025-dev1---2026-12-26---dependabot-pre-commit-entry-removed)
   - [\[2.0.24\] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted](#2024---2026-12-23---readme-link-check-rate-limited-links-accepted)
   - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
   - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
@@ -108,6 +112,84 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.25] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump
+
+### Summary
+
+- **Test and type-check stability**: Nightly validation runs across the integrations failed because `pip` installed newer transitive packages outside Home Assistant's supported versions. Test and type-check jobs now apply Home Assistant's own version constraints.
+- **Ruff update**: The shared validation workflow and Ruff configuration now use and require `0.17.8`.
+- **Dependabot cleanup**: Removed the unused `pre-commit` monitor that failed each week because this repository has no pre-commit configuration.
+
+### Fixed
+
+- **Test and type-check package versions (`test_val`, `mypy_val` in `.github/workflows/validate-specific.yaml`)**: Both jobs now run a second `pip install` using `-c` with the installed `homeassistant` package's `package_constraints.txt`, replacing packages outside Home Assistant's supported limits (for example, restoring `habluetooth` `7.2.1` instead of `10.0.1` on Home Assistant `2026.12.3`).
+
+### Bumps
+
+- **CI Bump**: Update `ruff` from `0.17.7` to `0.17.8` in `.github/workflows/validate-specific.yaml`.
+
+### Changed
+
+- **Shared Ruff floor (`.validate/pyproject_common.toml`)**: Raised `required-version` from `">=0.17.7"` to `">=0.17.8"` to match the workflow pin.
+
+### Removed
+
+- **Unused Dependabot monitor (`.github/dependabot.yml`)**: Removed the `pre-commit` ecosystem entry, leaving `github-actions` and `pip`.
+
+## [2.0.25-dev3] - 2026-12-26 - Validation Workflow: Home Assistant Version Limits for Test Packages
+
+### Summary
+
+The nightly `Validate` runs of all four integrations failed from 2026-12-21. `pip` installed `habluetooth` 10.0.1, because `home-assistant-bluetooth` sets no upper limit, and every test stopped at setup with an `AttributeError` on `recover_adapter`. Home Assistant 2026.12.3 specifies 7.2.1 in `package_constraints.txt`, which the workflow did not use. The test and type check jobs now install the versions that the installed Home Assistant release specifies.
+
+### Fixed
+
+- **Test packages (`test_val`, `mypy_val` in `.github/workflows/validate-specific.yaml`)**: The requirements are installed a second time with `-c` and the `package_constraints.txt` of the installed `homeassistant` package. The first install selects the release, and the second replaces packages outside its limits.
+
+### Verified
+
+- **`test_val` on ZTE**: The install step, taken from the workflow file, ran in a clean Python 3.14 environment in a container. It replaced `habluetooth` 10.0.1 with 7.2.1 and ten other packages. `pip check` found no conflict, `pip install .` replaced no package, and 2136 tests passed.
+- **`mypy_val` on WiFi**: The same method gave the same replacements, and Mypy found no issues in 15 files.
+
+### Documentation
+
+- **Version limits**: Described in `README.md`, `AGENTS.md` and `shared/SharedNotes/dev_std/validation_standards.md` §6.
+
+### Known
+
+- **Huawei and UniFi**: Their runs can still fail from a separate cause, `DeviceInfo` access in tests, recorded in `shared/SharedNotes/issues/x_project/device_info_dict_access_in_tests_2026_12.md`.
+- **Packages without a limit**: 62 of the 148 installed packages are in no exact list from Home Assistant or the test requirements. A new release of one of these can still cause a failure.
+- **GitHub Actions**: Not yet run there. Each integration receives the change when its stub is updated to the released version.
+
+## [2.0.25-dev2] - 2026-12-26 - Tooling & CI: Ruff Bump to 0.17.8 and Theme UI Check Task Sync
+
+### Summary
+
+The shared Ruff CI pin, Ruff `required-version` floor, and `Theme: Run UI Check (VDBT HA)` task command had fallen behind the `ruff` `0.17.8` bump and `dev-workbench` `v386` (where `--theme` became required and stale UI reports needed deleting before a run). This entry bumps `ruff` to `0.17.8` in the workflow and common config and syncs the updated task command in `.vscode/tasks.json`.
+
+### Bumps
+
+- **CI Bump**: Update `ruff` from `0.17.7` to `0.17.8` in `.github/workflows/validate-specific.yaml`.
+
+### Changed
+
+- **Shared Ruff Floor (`.validate/pyproject_common.toml`)**: Raised `required-version` from `">=0.17.7"` to `">=0.17.8"` to match the bumped CI pin.
+- **Theme UI Check Task (`.vscode/tasks.json`)**: Updated `Theme: Run UI Check (VDBT HA)` to remove `../themes/very-dark-black-ha-theme/.reports/theme_ui_check.txt` before running (so a stopped run leaves no old pass) and pass `--theme ../themes/very-dark-black-ha-theme/themes/very_dark_black_ha_theme.yaml` (`dev-workbench` `v386`).
+
+## [2.0.25-dev1] - 2026-12-26 - Dependabot: pre-commit Entry Removed
+
+### Summary
+
+`dependabot.yml` listed the `pre-commit` ecosystem, but this repository has no `.pre-commit-config.yaml`. The weekly Dependabot run for that entry failed with `dependency_file_not_found`. The entry is removed.
+
+### Removed
+
+- **`pre-commit` entry (`.github/dependabot.yml`)**: `github-actions` and `pip` remain, with the same schedule and cooldown.
+
+### Documentation
+
+- **Dependabot ecosystems (`README.md`, `AGENTS.md`)**: List `github-actions` and `pip` only.
 
 ## [2.0.24] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted
 

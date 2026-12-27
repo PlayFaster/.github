@@ -45,7 +45,7 @@ Project stubs always call `validate.yaml`. The internal split is invisible to ca
 | `mypy_val` | Mypy | Integration | Yes |
 | `structure_val` | bash theme directory check | Theme | Yes |
 
-`mypy_val` also installs `.validate/requirements_test.txt` so HA types resolve.
+`mypy_val` also installs `.validate/requirements_test.txt` so HA types resolve, with the same Home Assistant version limits as `test_val`.
 
 ### Version Pinning
 
@@ -110,7 +110,7 @@ jobs:
 
 ### `test_val` Dependencies
 
-The test job installs from `.validate/requirements_test.txt` (in the calling repo) and runs `pip install .`. Coverage is measured against `custom_components/<component_name>/` and reported via a Gist-backed badge.
+The test job installs from `.validate/requirements_test.txt` (in the calling repo), which selects the Home Assistant release through `pytest-homeassistant`. It then installs the same file again with `-c` and the `package_constraints.txt` of the installed `homeassistant` package. This replaces any indirect dependency that is newer than the release specifies. `pip install .` runs last. Coverage is measured against `custom_components/<component_name>/` and reported via a Gist-backed badge.
 
 ### `file_val` Config Files
 
@@ -203,7 +203,7 @@ Tasks and configs are sourced from `dev-workbench/host-tooling/`. See `dev-workb
 
 ## Dependabot
 
-`dependabot.yml` monitors `github-actions`, `pip`, and `pre-commit` ecosystems weekly with a 7-day cool-down between updates.
+`dependabot.yml` monitors `github-actions` and `pip` ecosystems weekly with a 7-day cool-down between updates.
 
 ## Shared Conventions
 

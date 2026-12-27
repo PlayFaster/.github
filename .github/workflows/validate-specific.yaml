@@ -113,7 +113,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install Ruff
-        run: pip install ruff==0.17.7
+        run: pip install ruff==0.17.8
 
       - name: Run Ruff Check
         run: ruff check .
@@ -143,9 +143,13 @@ jobs:
           python-version: "3.14"
           cache: "pip"
 
+      # The first install of the requirements selects the Home Assistant release.
+      # The second applies the package versions which that release specifies.
       - name: Install dependencies
         run: |
           pip install -r .validate/requirements_test.txt
+          LIMITS=$(python -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('homeassistant').origin).with_name('package_constraints.txt'))")
+          pip install -r .validate/requirements_test.txt -c "$LIMITS"
           pip install .
 
       - name: Run tests
@@ -266,10 +270,14 @@ jobs:
         with:
           python-version: "3.14"
 
+      # The first install of the requirements selects the Home Assistant release.
+      # The second applies the package versions which that release specifies.
       - name: Install dependencies
         run: |
           pip install mypy==2.5.0
           pip install -r .validate/requirements_test.txt
+          LIMITS=$(python -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('homeassistant').origin).with_name('package_constraints.txt'))")
+          pip install -r .validate/requirements_test.txt -c "$LIMITS"
 
       - name: Run Mypy
         continue-on-error: false

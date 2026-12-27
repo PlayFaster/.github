@@ -93,6 +93,8 @@ jobs:
 > - `.mlc_config.json` — markdown-link-check config
 >
 > Integration repos also need `requirements_test.txt` and a root `pyproject.toml` with `[tool.codespell]`. Theme repos need a root `pyproject.toml` with `[tool.codespell]`.
+>
+> `requirements_test.txt` must include `pytest-homeassistant`, which selects the Home Assistant release. The test and type check jobs then apply the package versions in that release's `package_constraints.txt`.
 
 ## ✅ Validation Jobs
 
@@ -157,7 +159,7 @@ Themes do not use this workflow. HACS and the Marketplace install a theme from t
 
 ## 🔄 Dependabot
 
-Monitors `github-actions`, `pip`, and `pre-commit` ecosystems on a **weekly** schedule with a 7-day cool-down between updates.
+Monitors `github-actions` and `pip` ecosystems on a **weekly** schedule with a 7-day cool-down between updates.
 
 ## 📄 License
 

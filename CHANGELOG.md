@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.0.25] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump
+
+### Summary
+
+- **Test and type-check stability**: Nightly validation runs across the integrations failed because `pip` installed newer transitive packages outside Home Assistant's supported versions. Test and type-check jobs now apply Home Assistant's own version constraints.
+- **Ruff update**: The shared validation workflow and Ruff configuration now use and require `0.17.8`.
+- **Dependabot cleanup**: Removed the unused `pre-commit` monitor that failed each week because this repository has no pre-commit configuration.
+
+### Fixed
+
+- **Test and type-check package versions (`test_val`, `mypy_val` in `.github/workflows/validate-specific.yaml`)**: Both jobs now run a second `pip install` using `-c` with the installed `homeassistant` package's `package_constraints.txt`, replacing packages outside Home Assistant's supported limits (for example, restoring `habluetooth` `7.2.1` instead of `10.0.1` on Home Assistant `2026.12.3`).
+
+### Bumps
+
+- **CI Bump**: Update `ruff` from `0.17.7` to `0.17.8` in `.github/workflows/validate-specific.yaml`.
+
+### Changed
+
+- **Shared Ruff floor (`.validate/pyproject_common.toml`)**: Raised `required-version` from `">=0.17.7"` to `">=0.17.8"` to match the workflow pin.
+
+### Removed
+
+- **Unused Dependabot monitor (`.github/dependabot.yml`)**: Removed the `pre-commit` ecosystem entry, leaving `github-actions` and `pip`.
+
 ## [2.0.24] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted
 
 ### Summary
@@ -450,6 +474,7 @@ Four inline CI pins in `validate-specific.yaml` move to the dev-workbench versio
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - [Changelog .github Repo](#changelog-github-repo)
+  - [\[2.0.25\] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump](#2025---2026-12-27---release-test-package-version-limits-and-ruff-bump)
   - [\[2.0.24\] - 2026-12-23 - README Link Check: Rate-Limited Links Accepted](#2024---2026-12-23---readme-link-check-rate-limited-links-accepted)
   - [\[2.0.23\] - 2026-12-23 - Release Workflow: Theme Download Asset Removed](#2023---2026-12-23---release-workflow-theme-download-asset-removed)
   - [\[2.0.22\] - 2026-12-23 - Release Workflow: Theme Mode for the HACS Download Asset](#2022---2026-12-23---release-workflow-theme-mode-for-the-hacs-download-asset)
