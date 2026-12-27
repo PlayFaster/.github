@@ -18,6 +18,7 @@ All changes to this project will be documented in this file. This is the detaile
 ---
 
 - [Internal Detailed Changelog: .github Repo](#internal-detailed-changelog-github-repo)
+  - [\[2.0.25\] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump](#2025---2026-12-27---release-test-package-version-limits-and-ruff-bump)
   - [\[2.0.25-dev3\] - 2026-12-26 - Validation Workflow: Home Assistant Version Limits for Test Packages](#2025-dev3---2026-12-26---validation-workflow-home-assistant-version-limits-for-test-packages)
   - [\[2.0.25-dev2\] - 2026-12-26 - Tooling \& CI: Ruff Bump to 0.17.8 and Theme UI Check Task Sync](#2025-dev2---2026-12-26---tooling--ci-ruff-bump-to-0178-and-theme-ui-check-task-sync)
   - [\[2.0.25-dev1\] - 2026-12-26 - Dependabot: pre-commit Entry Removed](#2025-dev1---2026-12-26---dependabot-pre-commit-entry-removed)
@@ -111,6 +112,30 @@ All changes to this project will be documented in this file. This is the detaile
   - [Document Audit Status](#document-audit-status)
 
 ---
+
+## [2.0.25] - 2026-12-27 - Release: Test Package Version Limits and Ruff Bump
+
+### Summary
+
+- **Test and type-check stability**: Nightly validation runs across the integrations failed because `pip` installed newer transitive packages outside Home Assistant's supported versions. Test and type-check jobs now apply Home Assistant's own version constraints.
+- **Ruff update**: The shared validation workflow and Ruff configuration now use and require `0.17.8`.
+- **Dependabot cleanup**: Removed the unused `pre-commit` monitor that failed each week because this repository has no pre-commit configuration.
+
+### Fixed
+
+- **Test and type-check package versions (`test_val`, `mypy_val` in `.github/workflows/validate-specific.yaml`)**: Both jobs now run a second `pip install` using `-c` with the installed `homeassistant` package's `package_constraints.txt`, replacing packages outside Home Assistant's supported limits (for example, restoring `habluetooth` `7.2.1` instead of `10.0.1` on Home Assistant `2026.12.3`).
+
+### Bumps
+
+- **CI Bump**: Update `ruff` from `0.17.7` to `0.17.8` in `.github/workflows/validate-specific.yaml`.
+
+### Changed
+
+- **Shared Ruff floor (`.validate/pyproject_common.toml`)**: Raised `required-version` from `">=0.17.7"` to `">=0.17.8"` to match the workflow pin.
+
+### Removed
+
+- **Unused Dependabot monitor (`.github/dependabot.yml`)**: Removed the `pre-commit` ecosystem entry, leaving `github-actions` and `pip`.
 
 ## [2.0.25-dev3] - 2026-12-26 - Validation Workflow: Home Assistant Version Limits for Test Packages
 
