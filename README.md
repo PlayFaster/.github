@@ -93,6 +93,8 @@ jobs:
 > - `.mlc_config.json` — markdown-link-check config
 >
 > Integration repos also need `requirements_test.txt` and a root `pyproject.toml` with `[tool.codespell]`. Theme repos need a root `pyproject.toml` with `[tool.codespell]`.
+>
+> `requirements_test.txt` must include `pytest-homeassistant`, which selects the Home Assistant release. The test and type check jobs then apply the package versions in that release's `package_constraints.txt`.
 
 ## ✅ Validation Jobs
 
